@@ -610,15 +610,39 @@
   .fav-card h3{font-size:1.25rem}
   .fav-card p{font-size:.9rem;color:var(--ink-soft)}
   @media(max-width:860px){.fav-cards{grid-template-columns:1fr}}
-  .sector-marquees{display:flex;flex-direction:column;gap:0;margin:0 calc(50% - 50vw);width:100vw}
-  .strip{overflow:hidden;white-space:nowrap;padding:19px 0}
-  .strip:first-child{border-bottom:1px solid var(--line)}
-  .strip-track{display:inline-flex;gap:12px;animation:scroll 48s linear infinite}
-  .strip.rev .strip-track{animation-direction:reverse}
-  .strip .sector{
-    font-size:.85rem;font-weight:500;color:var(--ink-soft);
-    border:1px solid var(--line);border-radius:999px;padding:8px 18px;background:var(--paper-soft);
+  .sector-marquees{
+    display:flex;flex-direction:column;gap:14px;margin:0 calc(50% - 50vw);width:100vw;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+            mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
   }
+  .strip{overflow:hidden;padding:6px 0}
+  .strip-track{display:flex;gap:12px;width:max-content;animation:scroll var(--dur,60s) linear infinite}
+  .strip.rev .strip-track{animation-direction:reverse}
+  .sector-marquees:hover .strip-track{animation-play-state:paused}
+  .strip .sector{
+    --c:var(--purple);
+    display:inline-flex;align-items:center;gap:10px;flex:none;white-space:nowrap;
+    padding:7px 20px 7px 7px;border-radius:999px;border:1px solid transparent;
+    background:linear-gradient(var(--paper-soft),var(--paper-soft)) padding-box,
+      linear-gradient(115deg,rgba(242,106,27,.35) 0%,rgba(232,84,42,.35) 34%,rgba(232,95,160,.35) 78%,rgba(122,60,232,.35) 125%) border-box;
+    font-size:.92rem;font-weight:500;color:var(--ink);cursor:default;
+    transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;
+  }
+  .strip .sector .s-ic{width:30px;height:30px;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;color:var(--paper);flex:none;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  .strip .sector .s-ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .strip .sector:hover{
+    background:linear-gradient(150deg,#FFFDF8,#FDF3EC 55%,#FBEFF6) padding-box,
+      linear-gradient(115deg,#F26A1B 0%,#E8542A 34%,#E85FA0 78%,#7A3CE8 125%) border-box;
+    transform:translateY(-4px);box-shadow:0 18px 36px rgba(26,13,110,.14);
+  }
+  .strip .sector:hover .s-ic{transform:rotate(-12deg) scale(1.1)}
+  @media(max-width:600px){
+    .sector-marquees{gap:10px}
+    .strip .sector{font-size:.84rem;padding:6px 16px 6px 6px;gap:8px}
+    .strip .sector .s-ic{width:26px;height:26px}
+    .strip .sector .s-ic svg{width:13px;height:13px}
+  }
+  @media (prefers-reduced-motion:reduce){.strip-track{animation:none}}
 
   /* ————— credibility: LinkedIn post strip ————— */
   .cred-wrap{overflow:hidden;margin:0 calc(50% - 50vw)}
@@ -1776,12 +1800,8 @@
       </article>
     </div>
     <div class="sector-marquees" aria-hidden="true">
-      <div class="strip"><div class="strip-track">
-        <span class="sector">Fintech</span><span class="sector">Healthtech &amp; Biotech</span><span class="sector">AI &amp; Deep Tech</span><span class="sector">Foodtech &amp; Robotics</span><span class="sector">Geospatial &amp; Data</span><span class="sector">SaaS &amp; B2B</span><span class="sector">Fintech</span><span class="sector">Healthtech &amp; Biotech</span><span class="sector">AI &amp; Deep Tech</span><span class="sector">Foodtech &amp; Robotics</span><span class="sector">Geospatial &amp; Data</span><span class="sector">SaaS &amp; B2B</span>
-      </div></div>
-      <div class="strip rev"><div class="strip-track">
-        <span class="sector">Consumer &amp; D2C</span><span class="sector">Climate &amp; Sustainability</span><span class="sector">Mobility &amp; Logistics</span><span class="sector">Creator Economy</span><span class="sector">Space Tech</span><span class="sector">Consumer &amp; D2C</span><span class="sector">Climate &amp; Sustainability</span><span class="sector">Mobility &amp; Logistics</span><span class="sector">Creator Economy</span><span class="sector">Space Tech</span><span class="sector">Consumer &amp; D2C</span><span class="sector">Climate &amp; Sustainability</span><span class="sector">Mobility &amp; Logistics</span><span class="sector">Creator Economy</span><span class="sector">Space Tech</span><span class="sector">Consumer &amp; D2C</span><span class="sector">Climate &amp; Sustainability</span><span class="sector">Mobility &amp; Logistics</span><span class="sector">Creator Economy</span><span class="sector">Space Tech</span>
-      </div></div>
+      <div class="strip"><div class="strip-track" data-row="0"></div></div>
+      <div class="strip rev"><div class="strip-track" data-row="1"></div></div>
     </div>
   </div>
 </section>
@@ -2119,6 +2139,43 @@
       pmMsg.textContent='Opening WhatsApp to send your request. We reply with the deck by email.';
     });
   }
+
+  // sector strips: color-coded chips, filled to the screen width for a seamless loop
+  (function(){
+    const IC={
+      fintech:'<path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/>',
+      health:'<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/>',
+      ai:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+      food:'<path d="M6 3v8a3 3 0 0 0 3 3v7M9 3v5M12 3v5M17 3c-2 2-3 5-3 8h3v10"/>',
+      geo:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+      saas:'<path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5z"/>',
+      consumer:'<path d="M5 8h14l-1.2 11H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+      climate:'<path d="M20 4C9 4 5 9 5 15c0 2 .6 3.6 1.5 5C9 19 12 17 12 13c0 3 0 5 1 7 5-1 7-8 7-16z"/>',
+      mobility:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6M6 14l3-7h4l2 4h3"/>',
+      creator:'<path d="M12 3l2.4 5.6L20 9.5l-4.2 4 1.1 6L12 16.6 7.1 19.5l1.1-6L4 9.5l5.6-.9z"/>',
+      space:'<path d="M5 19c0-6 4-12 14-14 0 10-6 14-14 14z"/><circle cx="14.5" cy="9.5" r="1.5"/><path d="M5 19l-2 2M8 22l2-3"/>'
+    };
+    const P='#2B1586',O='#E8542A',K='#E85FA0',V='#7A3CE8',S='#F26A1B';
+    const ROWS=[
+      [['Fintech','fintech',V],['Healthtech &amp; Biotech','health',K],['AI &amp; Deep Tech','ai',P],['Foodtech &amp; Robotics','food',O],['Geospatial &amp; Data','geo',S],['SaaS &amp; B2B','saas',V]],
+      [['Consumer &amp; D2C','consumer',S],['Climate &amp; Sustainability','climate',O],['Mobility &amp; Logistics','mobility',P],['Creator Economy','creator',K],['Space Tech','space',V]]
+    ];
+    const chip=([n,i,c])=>`<span class="sector" style="--c:${c}"><span class="s-ic"><svg viewBox="0 0 24 24">${IC[i]}</svg></span>${n}</span>`;
+    const tracks=[...document.querySelectorAll('.strip-track')];
+    if(!tracks.length)return;
+    function build(){
+      tracks.forEach(t=>{
+        const set=ROWS[+t.dataset.row].map(chip).join('');
+        t.innerHTML=set;
+        const reps=Math.max(1,Math.ceil((innerWidth*1.1)/(t.scrollWidth+12)));
+        const half=set.repeat(reps);
+        t.innerHTML=half+half;
+        t.style.setProperty('--dur',(t.scrollWidth/2/(innerWidth<600?38:45))+'s');
+      });
+    }
+    build();
+    let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(build,200)});
+  })();
 
   // NDA case-study modal
   const CASE_PASSWORDS={};
